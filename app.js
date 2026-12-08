@@ -71,7 +71,7 @@ const Cloud = {cfg: window.MFC_CONFIG && window.MFC_CONFIG.url ? window.MFC_CONF
   async signIn(user, pass) {
     const v = user.trim().toLowerCase(); const email = v.includes('@') ? v : v + '@bankofdad.local'; // same logins as Bank of Dad
     const {error} = await this.sb.auth.signInWithPassword({email, password: pass});
-    if (error) throw new Error(/invalid/i.test(error.message) ? 'That username and password don’t match.' : error.message);
+    if (error) throw new Error(/invalid/i.test(error.message) ? 'That username or email and password don’t match.' : error.message);
     try { await this.who(); } catch (e) { await this.sb.auth.signOut(); throw e; }
   },
   async signOut() { try { await this.sb.auth.signOut(); } catch (e) {} this.me = null; },
@@ -698,7 +698,7 @@ function renderNav(cur) {
 function renderModebar() {
   const mb = $('#modebar'); if (!mb) return;
   const w = who();
-  const syncTxt = Sync.kind === 'cloud' && Cloud.me ? (Sync.note ? esc(Sync.note) : `Synced · signed in as <b class="t${Cloud.me.seat}">${esc(name(Cloud.me.seat))}</b>`)
+  const syncTxt = Sync.kind === 'cloud' && Cloud.me ? (Sync.note ? esc(Sync.note) : `Synced · signed in as <b class="t${Cloud.me.seat}">${esc(Cloud.me.name || name(Cloud.me.seat))}</b>`)
     : state.sync.on && Sync.kind ? (Sync.live ? `Synced · this device is <b class="t${state.sync.me}">${esc(name(state.sync.me))}</b>` : esc(Sync.note || 'Connecting…'))
     : Cloud.cfg ? (Cloud.err ? esc(Cloud.err) : 'Not signed in · saving on this device') : 'Saving on this device';
   mb.innerHTML = `<div class="seg" role="group" aria-label="Whose numbers"><button data-m="practice" class="${state.mode === 'practice' ? 'on' : ''}">Practice: Nina &amp; Theo</button><button data-m="ours" class="${state.mode === 'ours' ? 'on' : ''}">Our own answers</button></div>
@@ -721,13 +721,13 @@ function namesDialog() {
 function signInDialog() {
   const d = $('#dlg');
   if (Cloud.me) {
-    d.innerHTML = `<h2>Signed in as ${esc(name(Cloud.me.seat))}</h2><p>Your answers sync with ${esc(name(other(Cloud.me.seat)))}’s through your Bank of Dad database. Use <b>${esc(name(Cloud.me.seat))} alone</b> on your own phone, then <b>Together</b> on one screen when you meet.</p><p class="kicker">You are ${Cloud.me.seat === 'a' ? 'orange' : 'blue'} on every exercise.</p><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button id="soX" class="pri">Done</button><button id="soOut">Sign out of this device</button></div>`;
+    d.innerHTML = `<h2>Signed in as ${esc(name(Cloud.me.seat))}</h2><p>Your answers sync with ${esc(name(other(Cloud.me.seat)))}’s through your private database. Use <b>${esc(name(Cloud.me.seat))} alone</b> on your own phone, then <b>Together</b> on one screen when you meet.</p><p class="kicker">You are ${Cloud.me.seat === 'a' ? 'orange' : 'blue'} on every exercise.</p><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button id="soX" class="pri">Done</button><button id="soOut">Sign out of this device</button></div>`;
     d.showModal(); $('#soX', d).onclick = () => d.close();
     $('#soOut', d).onclick = async () => { await Cloud.signOut(); Sync.stop(); Sync.kind = ''; Sync.db = null; state.sync.on = false; state.who = 'together'; persist(); d.close(); render(true); };
     return;
   }
-  d.innerHTML = `<h2>Sign in</h2><p class="kicker">Use your Bank of Dad parent login. Your answers then sync between your phone, your partner’s, and the shared screen.</p>
-  <form id="siF"><label class="fl" for="siU">Username</label><input id="siU" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  d.innerHTML = `<h2>Sign in</h2><p class="kicker">Use your Bank of Dad parent username, or the email your login was set up with. Your answers then sync between your phone, your partner’s, and the shared screen.</p>
+  <form id="siF"><label class="fl" for="siU">Username or email</label><input id="siU" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
   <label class="fl" for="siP" style="margin-top:10px">Password</label><input id="siP" type="password" autocomplete="current-password" required>
   <div class="flag p" id="siE" style="display:none;margin-top:12px"></div>
   <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="pri" type="submit" id="siGo">Sign in</button><button type="button" id="siX">Not now</button></div></form>`;
@@ -763,7 +763,7 @@ function pageOverview(m) {
   const doneN = SESSIONS.filter(s => state.done[s.n]).length;
   m.innerHTML = `<div id="modebar" class="modebar"></div>
   <div class="hero"><div><h1>Money for Couples, together</h1><p class="lede">Twelve sessions built on Ramit Sethi’s book. Each has a short lecture you can listen to, a hands-on exercise for both of you, 2026 updates, and a four-question quiz. You finish with a game about each other and a joint Rich Life plan to keep.</p>
-  <div class="card" style="margin-top:16px"><b>How to use it</b><ol style="margin:8px 0 0;padding-left:20px"><li>Try each exercise in <b>Practice</b> with Nina and Theo, then switch to <b>Our own answers</b>.</li><li><b>Alone</b>, each on your own phone: listen to the lecture, answer, and write down why. Tap <b>I’m ready to talk</b>.</li><li><b>Together</b>, on one screen: compare answers, talk them through, and write down what you agreed.</li>${Cloud.cfg ? '<li>Sign in with your Bank of Dad login so your answers follow you between devices.</li>' : ''}</ol></div>
+  <div class="card" style="margin-top:16px"><b>How to use it</b><ol style="margin:8px 0 0;padding-left:20px"><li>Try each exercise in <b>Practice</b> with Nina and Theo, then switch to <b>Our own answers</b>.</li><li><b>Alone</b>, each on your own phone: listen to the lecture, answer, and write down why. Tap <b>I’m ready to talk</b>.</li><li><b>Together</b>, on one screen: compare answers, talk them through, and write down what you agreed.</li>${Cloud.cfg ? '<li>Sign in on each device so your answers follow you between them.</li>' : ''}</ol></div>
   <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><a href="#s${(SESSIONS.find(s => !state.done[s.n]) || SESSIONS[0]).n}"><button class="pri">${doneN ? 'Continue' : 'Start Session 1'}</button></a><span class="kicker" style="align-self:center">${doneN} of 12 sessions complete</span></div></div>
   <div class="card" style="background:var(--bg)"><div class="kicker" style="margin-bottom:6px">${state.mode === 'practice' ? 'Nina and Theo’s' : 'Your'} money dials (Session 4)</div><div id="ovd"></div></div></div>
   <h2>Sessions</h2><div class="ovg" id="ovg"></div>

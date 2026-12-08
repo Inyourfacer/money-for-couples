@@ -1,0 +1,30 @@
+name: Keep Supabase awake
+
+# Free Supabase projects pause after about a week with no use. One tiny read a
+# day prevents that. Harmless if Bank of Dad's daily job already does the same.
+on:
+  schedule:
+    - cron: "41 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read nothing, gently
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "SUPABASE_URL or SUPABASE_ANON_KEY isn't set yet; nothing to keep awake."
+            exit 0
+          fi
+          # Signed out, so the access rules return no rows; the request still counts as use.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SUPABASE_URL/rest/v1/mfc_docs?select=key&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Supabase answered $code"
+          [ "$code" = "200" ] || { echo "::warning::Supabase answered $code. If the project is paused, open the Supabase dashboard and click Restore."; exit 1; }

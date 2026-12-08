@@ -9,8 +9,15 @@ a joint Rich Life plan.
 It's plain HTML and JavaScript with no build step. Open `index.html` in a browser
 to use it on one device.
 
-- **Two devices:** see [docs/SETUP.md](docs/SETUP.md). It reuses the Bank of Dad
-  Supabase project and parent logins, and only adds tables named `mfc_…`.
+- **Live site:** https://inyourfacer.github.io/money-for-couples/
+- **Two devices:** sync needs a free Supabase database. [docs/SETUP.md](docs/SETUP.md)
+  covers both ways to get one:
+  - **Option A:** share Bank of Dad's Supabase project and sign in with your Bank
+    of Dad parent logins.
+  - **Option B:** give the guide its own Supabase setup with two email logins,
+    independent of Bank of Dad.
+
+  Either way the guide only adds tables named `mfc_…`.
 - **Read-aloud:** pick any voice your browser offers. In Microsoft Edge, the
   natural "Online" voices are listed first.
 - **Content:** built from public summaries of the book, Ramit's podcast and blog,
@@ -25,5 +32,7 @@ to use it on one device.
 | `content.js` | Sessions, lectures, quizzes, sample couple |
 | `app.js` | Exercises, sync, sign-in, read-aloud |
 | `config.js` | Empty here; the deploy job fills in the Supabase settings |
-| `supabase/mfc_001_study_guide.sql` | The guide's tables and access rules |
+| `supabase/mfc_with_bank_of_dad.sql` | Database file for option A (shares Bank of Dad's project) |
+| `supabase/mfc_standalone.sql` | Database file for option B (the guide's own setup) |
 | `.github/workflows/deploy.yml` | Publishes to GitHub Pages on every push to `main` |
+| `.github/workflows/keep-awake.yml` | Daily read so a free Supabase project doesn't pause |

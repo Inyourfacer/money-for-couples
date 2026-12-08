@@ -1,5 +1,8 @@
 -- Money for Couples study guide: saved answers, synced between the two parents.
 --
+-- OPTION A: shares Bank of Dad's Supabase project and parent logins. Needs Bank of
+-- Dad's tables to exist first. Use this file OR mfc_standalone.sql, never both.
+--
 -- Lives in the same Supabase project as Bank of Dad without touching it:
 --   * every table and function here starts with mfc_
 --   * it never changes a Bank of Dad table; it only reads public.members to
