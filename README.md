@@ -6,6 +6,24 @@ exercise you answer alone, a "talk it through" section for when you meet, 2026
 updates and a short quiz. It ends with a how-well-do-you-know-each-other game and
 a joint Rich Life plan.
 
+## A companion to the book, not a replacement
+
+This is an unofficial companion study guide to *Money for Couples* by Ramit Sethi
+(Workman Publishing, 2024). The ideas, frameworks and advice in it are Ramit
+Sethi's, including the Rich Life, money dials, the Conscious Spending Plan and the
+money-meeting approach. This guide doesn't claim any of them as its own. It only
+adds exercises, discussion prompts and a way for two people to work through the
+book together.
+
+It isn't affiliated with or endorsed by Ramit Sethi, I Will Teach You To Be Rich,
+or the publisher, and it doesn't reproduce the book's text. The guide paraphrases
+and summarizes; the book has the full reasoning, stories and detail.
+
+**Please buy the book** and read it alongside this guide:
+[Money for Couples](https://www.iwillteachyoutoberich.com/money-for-couples/).
+
+## Using it
+
 It's plain HTML and JavaScript with no build step. Open `index.html` in a browser
 to use it on one device.
 
